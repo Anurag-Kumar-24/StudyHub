@@ -2,6 +2,7 @@ export type AuthMode = 'guest' | 'local' | 'supabase';
 
 export type NavModule =
   | 'overview'
+  | 'ai-coach'
   | 'planner'
   | 'exams'
   | 'attendance'

@@ -11,6 +11,7 @@ import {
   Menu,
   Moon,
   Search,
+  Sparkles,
   Settings,
   Sun,
   UserPlus,
@@ -32,6 +33,7 @@ interface DashboardShellProps {
 
 const NAV_ITEMS: { id: NavModule; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'ai-coach', label: 'AI Study Coach', icon: Sparkles },
   { id: 'planner', label: 'Smart Study Planner', icon: BookOpen },
   { id: 'exams', label: 'Exam Preparation', icon: GraduationCap },
   { id: 'attendance', label: 'Attendance Tracker', icon: CalendarCheck },

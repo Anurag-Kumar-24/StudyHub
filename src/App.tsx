@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
-import { AnalyticsView } from './components/AnalyticsView';
-import { AttendanceTrackerView } from './components/AttendanceTrackerView';
+import React, { lazy, Suspense, useState } from 'react';
 import { AuthScreen } from './components/AuthScreen';
-import { CodingPracticeView } from './components/CodingPracticeView';
 import { DashboardShell } from './components/DashboardShell';
-import { ExamPrepView } from './components/ExamPrepView';
-import { MealTrackerView } from './components/MealTrackerView';
-import { OverviewView } from './components/OverviewView';
-import { SettingsView } from './components/SettingsView';
-import { StudyPlannerView } from './components/StudyPlannerView';
 import { useWorkspace, WorkspaceProvider } from './context/WorkspaceContext';
 import type { NavModule } from './types';
+
+const AnalyticsView = lazy(() => import('./components/AnalyticsView').then((module) => ({ default: module.AnalyticsView })));
+const AiStudyCoachView = lazy(() => import('./components/AiStudyCoachView').then((module) => ({ default: module.AiStudyCoachView })));
+const AttendanceTrackerView = lazy(() => import('./components/AttendanceTrackerView').then((module) => ({ default: module.AttendanceTrackerView })));
+const CodingPracticeView = lazy(() => import('./components/CodingPracticeView').then((module) => ({ default: module.CodingPracticeView })));
+const ExamPrepView = lazy(() => import('./components/ExamPrepView').then((module) => ({ default: module.ExamPrepView })));
+const MealTrackerView = lazy(() => import('./components/MealTrackerView').then((module) => ({ default: module.MealTrackerView })));
+const OverviewView = lazy(() => import('./components/OverviewView').then((module) => ({ default: module.OverviewView })));
+const SettingsView = lazy(() => import('./components/SettingsView').then((module) => ({ default: module.SettingsView })));
+const StudyPlannerView = lazy(() => import('./components/StudyPlannerView').then((module) => ({ default: module.StudyPlannerView })));
 
 function StudyHubRouter() {
   const { loading, workspace } = useWorkspace();
@@ -32,14 +34,23 @@ function StudyHubRouter() {
 
   return (
     <DashboardShell activeModule={activeModule} onNavigate={setActiveModule}>
-      {activeModule === 'overview' && <OverviewView onNavigate={setActiveModule} />}
-      {activeModule === 'planner' && <StudyPlannerView />}
-      {activeModule === 'exams' && <ExamPrepView />}
-      {activeModule === 'attendance' && <AttendanceTrackerView />}
-      {activeModule === 'meals' && <MealTrackerView />}
-      {activeModule === 'coding' && <CodingPracticeView />}
-      {activeModule === 'analytics' && <AnalyticsView />}
-      {activeModule === 'settings' && <SettingsView />}
+      <Suspense
+        fallback={(
+          <div className="flex min-h-64 items-center justify-center text-sm text-slate-500 dark:text-zinc-400" role="status">
+            Loading this section…
+          </div>
+        )}
+      >
+        {activeModule === 'overview' && <OverviewView onNavigate={setActiveModule} />}
+        {activeModule === 'ai-coach' && <AiStudyCoachView />}
+        {activeModule === 'planner' && <StudyPlannerView />}
+        {activeModule === 'exams' && <ExamPrepView />}
+        {activeModule === 'attendance' && <AttendanceTrackerView />}
+        {activeModule === 'meals' && <MealTrackerView />}
+        {activeModule === 'coding' && <CodingPracticeView />}
+        {activeModule === 'analytics' && <AnalyticsView />}
+        {activeModule === 'settings' && <SettingsView />}
+      </Suspense>
     </DashboardShell>
   );
 }

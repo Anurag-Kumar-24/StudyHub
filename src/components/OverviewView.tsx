@@ -11,6 +11,7 @@ import {
   Droplets,
   GraduationCap,
   Plus,
+  Sparkles,
   Utensils,
 } from 'lucide-react';
 import {
@@ -99,6 +100,14 @@ export function OverviewView({ onNavigate }: { onNavigate: (module: NavModule) =
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => onNavigate('ai-coach')}
+            className="px-4 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Ask AI Study Coach</span>
+          </button>
           <button
             type="button"
             onClick={() => onNavigate('planner')}
@@ -510,6 +519,7 @@ export function OverviewView({ onNavigate }: { onNavigate: (module: NavModule) =
           <h2 className="font-display text-base font-semibold">Quick Access Modules</h2>
           <div className="grid grid-cols-1 gap-2">
             {[
+              { id: 'ai-coach' as NavModule, name: 'AI Study Coach', icon: Sparkles },
               { id: 'planner' as NavModule, name: 'Smart Study Planner', icon: BookOpen },
               { id: 'exams' as NavModule, name: 'Exam Preparation', icon: GraduationCap },
               { id: 'attendance' as NavModule, name: 'Attendance Tracker', icon: CalendarCheck },

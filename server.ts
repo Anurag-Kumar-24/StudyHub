@@ -2,12 +2,15 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import { db, getWorkspaceForUser } from './server/db.ts';
+import { buildStudyCoachPrompt, parseStudyCoachRequest } from './src/lib/studyCoach.ts';
 
 const PORT = 3000;
 const SESSION_COOKIE = 'studyhub_session';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const aiRequestWindows = new Map<string, { startedAt: number; count: number }>();
 
 interface AuthenticatedRequest extends Request {
   userId?: string;
@@ -161,6 +164,54 @@ async function startServer() {
       mode: process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY ? 'supabase' : 'local-sqlite',
       externalSandboxConfigured: Boolean(process.env.CODE_SANDBOX_API_URL),
     });
+  });
+
+  api.get('/ai/study-coach/status', (_req, res) => {
+    res.json({ configured: Boolean(process.env.GEMINI_API_KEY) });
+  });
+
+  api.post('/ai/study-coach', async (req, res) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      res.status(503).json({ error: 'The AI study coach is not configured on this server yet.' });
+      return;
+    }
+
+    const now = Date.now();
+    const clientKey = req.ip || req.socket.remoteAddress || 'unknown';
+    const window = aiRequestWindows.get(clientKey);
+    if (!window || now - window.startedAt >= 60_000) {
+      aiRequestWindows.set(clientKey, { startedAt: now, count: 1 });
+    } else if (window.count >= 5) {
+      res.status(429).json({ error: 'Please wait a minute before asking the study coach again.' });
+      return;
+    } else {
+      window.count += 1;
+    }
+
+    const input = parseStudyCoachRequest(req.body);
+    if (!input) {
+      res.status(400).json({ error: 'Enter a study question with at least 5 characters.' });
+      return;
+    }
+
+    try {
+      const ai = new GoogleGenAI({ apiKey });
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: buildStudyCoachPrompt(input),
+        config: { maxOutputTokens: 1200, temperature: 0.4 },
+      });
+      const advice = response.text?.trim();
+      if (!advice) {
+        res.status(502).json({ error: 'Gemini returned an empty answer. Please try a different question.' });
+        return;
+      }
+      res.json({ advice });
+    } catch (error) {
+      console.error('Study coach request failed:', error);
+      res.status(502).json({ error: 'The AI study coach could not respond right now. Please try again shortly.' });
+    }
   });
 
   // --- Auth Routes ---
