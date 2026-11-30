@@ -1,0 +1,6 @@
+{
+  "name": "STUDYHUB",
+  "description": "All-in-One Student Productivity & Management Platform: Plan Better. Study Smarter. Achieve More.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
